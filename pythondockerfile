@@ -1,0 +1,12 @@
+FROM python:3.13.12-slim AS build
+ADD . /ec2
+WORKDIR /ec2
+RUN pip install --prefix=/devops -r requirements.txt
+FROM python:3.13.12-slim AS runtime
+LABEL project ="python"
+LABEL author ="srividya"
+COPY --from=build /ec2 /app
+COPY --from=build /devops /usr/local
+WORKDIR /app
+EXPOSE 5001
+CMD ["python3","app.py"]
